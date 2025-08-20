@@ -1,5 +1,6 @@
 import { format } from "date-fns";
 import { LucideBan, LucideCheck } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import {
   Table,
   TableBody,
@@ -8,6 +9,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { getMemberships } from "../queries/get-memberships";
 import { MembershipDeleteButton } from "./membership-delete-button";
 import { MembershipMoreMenu } from "./membership-more-menu";
@@ -15,9 +21,13 @@ import { PermissionToggle } from "./permission-toggle";
 
 type MembershipListProps = {
   organizationId: string;
+  currentUserId: string;
 };
 
-const MembershipList = async ({ organizationId }: MembershipListProps) => {
+const MembershipList = async ({
+  organizationId,
+  currentUserId,
+}: MembershipListProps) => {
   const memberships = await getMemberships(organizationId);
 
   return (
@@ -59,7 +69,23 @@ const MembershipList = async ({ organizationId }: MembershipListProps) => {
 
           return (
             <TableRow key={membership.userId}>
-              <TableCell>{membership.user.username}</TableCell>
+              <TableCell>
+                {membership.userId === currentUserId ? (
+                  <>
+                    <span>{membership.user.username} </span>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Badge variant="secondary">(you)</Badge>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>That&apos;s you!</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </>
+                ) : (
+                  membership.user.username
+                )}
+              </TableCell>
               <TableCell>{membership.user.email}</TableCell>
               <TableCell>
                 {format(membership.joinedAt, "yyyy-MM-dd, HH:mm")}
