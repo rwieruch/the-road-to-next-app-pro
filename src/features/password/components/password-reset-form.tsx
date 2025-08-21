@@ -7,6 +7,8 @@ import { SubmitButton } from "@/components/form/submit-button";
 import { EMPTY_ACTION_STATE } from "@/components/form/utils/to-action-state";
 import { Input } from "@/components/ui/input";
 import { passwordReset } from "../actions/password-reset";
+import { usePasswordStrength } from "../hooks/use-password-strength";
+import PasswordStrength from "./password-strength";
 
 type PasswordResetFormProps = {
   tokenId: string;
@@ -18,14 +20,20 @@ const PasswordResetForm = ({ tokenId }: PasswordResetFormProps) => {
     EMPTY_ACTION_STATE
   );
 
+  const { password, strength, setPassword, isWeakPassword } =
+    usePasswordStrength();
+
   return (
     <Form action={action} actionState={actionState}>
       <Input
         type="password"
         name="password"
         placeholder="Password"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
         defaultValue={actionState.payload?.get("password") as string}
       />
+      <PasswordStrength strength={strength} />
       <FieldError actionState={actionState} name="password" />
 
       <Input
@@ -36,7 +44,7 @@ const PasswordResetForm = ({ tokenId }: PasswordResetFormProps) => {
       />
       <FieldError actionState={actionState} name="confirmPassword" />
 
-      <SubmitButton label="Reset Password" />
+      <SubmitButton label="Reset Password" disabled={isWeakPassword} />
     </Form>
   );
 };

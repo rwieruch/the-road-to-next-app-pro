@@ -10,6 +10,7 @@ type SubmitButtonProps = {
   icon?: React.ReactElement;
   variant?: ButtonProps["variant"];
   size?: ButtonProps["size"];
+  disabled?: boolean;
 };
 
 const SubmitButton = ({
@@ -17,11 +18,17 @@ const SubmitButton = ({
   icon,
   variant = "default",
   size = "default",
+  disabled,
 }: SubmitButtonProps) => {
   const { pending } = useFormStatus();
 
   return (
-    <Button disabled={pending} type="submit" variant={variant} size={size}>
+    <Button
+      disabled={disabled ?? pending}
+      type="submit"
+      variant={variant}
+      size={size}
+    >
       {pending ? (
         <LucideLoaderCircle className="h-4 w-4 animate-spin" />
       ) : icon ? (
