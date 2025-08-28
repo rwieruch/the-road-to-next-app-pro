@@ -43,19 +43,22 @@ export const createAttachments = async (
     return toActionState("ERROR", "Not the owner of this subject");
   }
 
+  const result = createAttachmentsSchema.safeParse({
+    files: formData.getAll("files"),
+  });
   try {
-    const { files } = createAttachmentsSchema.parse({
-      files: formData.getAll("files"),
-    });
-
-    await attachmentService.createAttachments({
-      subject,
-      entity,
-      entityId,
-      files,
-    });
-  } catch (error) {
-    return fromErrorToActionState(error);
+    if (!result.success) {
+      return fromErrorToActionState(result.error);
+    } else {
+      await attachmentService.createAttachments({
+        subject,
+        entity,
+        entityId,
+        files: result.data.files,
+      });
+    }
+  } catch {
+    return toActionState("ERROR", "Attachment(s) upload failed");
   }
 
   revalidatePath(ticketPath(subject.ticketId));
