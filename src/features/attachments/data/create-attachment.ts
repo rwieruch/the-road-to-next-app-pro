@@ -1,23 +1,23 @@
-import { AttachmentEntity } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { AttachmentData } from "../types";
 
 type CreateAttachmentArgs = {
   name: string;
-  entity: AttachmentEntity;
-  entityId: string;
+  data: AttachmentData;
 };
 
 export const createAttachment = async ({
   name,
-  entity,
-  entityId,
+  data,
 }: CreateAttachmentArgs) => {
+  const { entity, ticketId, commentId } = data;
+
   return await prisma.attachment.create({
     data: {
       name,
-      ...(entity === "TICKET" ? { ticketId: entityId } : {}),
-      ...(entity === "COMMENT" ? { commentId: entityId } : {}),
       entity,
+      commentId,
+      ticketId,
     },
   });
 };
