@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { Sidebar } from "@/app/_navigation/sidebar/components/sidebar";
+import { Footer } from "@/components/footer";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { Header } from "./_navigation/header";
@@ -52,6 +53,7 @@ export default function RootLayout({
                   {children}
                 </main>
               </div>
+              <Footer />
               <Toaster expand />
             </ReactQueryProvider>
           </ThemeProvider>
