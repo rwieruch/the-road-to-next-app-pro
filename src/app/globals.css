@@ -71,3 +71,18 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
+@keyframes footer-from-bottom {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@layer utilities {
+  .animate-footer-from-bottom {
+    animation: footer-from-bottom 0.5s ease-out forwards;
+  }
+}
