@@ -17,7 +17,22 @@ import { findIdsFromText } from "@/utils/find-ids-from-text";
 import * as commentData from "../data";
 
 const createCommentSchema = z.object({
-  content: z.string().min(1).max(1024),
+  content: z
+    .string()
+    .min(1)
+    .max(1024)
+    .refine(
+      async (value) => {
+        const ticketIds = findIdsFromText("tickets", value);
+        return ticketIds
+          ? await ticketData.verifyAllTicketsExist(ticketIds)
+          : true;
+      },
+      {
+        message: "Referenced invalid or non-existent ticket(s)",
+        path: ["content"],
+      }
+    ),
   files: filesSchema,
 });
 
@@ -31,7 +46,7 @@ export const createComment = async (
   let comment;
 
   try {
-    const { content, files } = createCommentSchema.parse({
+    const { content, files } = await createCommentSchema.parseAsync({
       content: formData.get("content"),
       files: formData.getAll("files"),
     });
@@ -64,7 +79,7 @@ export const createComment = async (
       findIdsFromText("tickets", content)
     );
   } catch (error) {
-    return fromErrorToActionState(error);
+    return fromErrorToActionState(error, formData);
   }
 
   revalidatePath(ticketPath(ticketId));
